@@ -89,7 +89,7 @@ export default function ShowcaseProject() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h1 className="flex items-center gap-2 text-[20px] font-medium">
-              Workflows <span className="rounded-full bg-pink-50 px-2 text-[11px] font-medium text-pink-600">Beta</span>
+              Workflows <span className="rounded-full bg-orion-tint px-2 text-[11px] font-medium text-orion">Proposed concept</span>
             </h1>
             <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-ink-3">
               <span className="size-2 rounded-full" style={{ background: p.color }} /> {p.name} · {p.segment} · {p.warehouse}
