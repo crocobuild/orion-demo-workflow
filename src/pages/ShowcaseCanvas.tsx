@@ -10,7 +10,7 @@ import { OrionMark } from '../components/Shell'
 import { projectById } from '../showcase'
 import { branchesFor, entitiesFor, fmtv, nextRun, snapshotId, STATUS } from '../showcase/engine'
 import type { Branch, BranchStep, Col, Entity, Project, Status, WorkflowDef } from '../showcase/types'
-import { Drawer, isLive, Lineage, Narrative, Pill, plural, useRuns, WOULD } from '../showcase/ui'
+import { cadencePhrase, Drawer, isLive, Lineage, Narrative, Pill, plural, useRuns, WOULD } from '../showcase/ui'
 import { STARTERS } from './ShowcaseProject'
 import { cx } from '../lib/format'
 
@@ -482,7 +482,6 @@ function BranchPanel({ b, w, es, noun, preview, onClose, openEntity }: { b: Bran
 function Brief({ p, w, es, noun, live, paused, ranOnce, open, toggle }: { p: Project; w: WorkflowDef; es: Entity[]; noun: string; live: boolean; paused: boolean; ranOnce: boolean; open: boolean; toggle: () => void }) {
   const nr = nextRun(w.cadence)
   const paths = branchesFor(w)
-  const lc = (t: string) => (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t)
   const head = !live ? 'Not scheduled yet' : paused ? 'Paused' : nr.when ? nr.label.replace(/^in /, 'In ') : 'When triggered'
   const facts: [string, string][] = [
     ['Runs', w.cadence],
@@ -503,7 +502,7 @@ function Brief({ p, w, es, noun, live, paused, ranOnce, open, toggle }: { p: Pro
       {open && (
         <>
           <p className="px-5 pb-5 text-[13.5px] leading-[22px] text-ink-2">
-            <span className="text-ink">{w.cadence}</span>, for each of your <span className="text-ink">{w.n} {plural(noun, w.n)}</span>, {lc(w.summary)}
+            {w.summary} It runs <span className="text-ink">{cadencePhrase(w.cadence)}</span> and covers <span className="text-ink">{w.n === 1 ? `your one ${noun}` : `all ${w.n.toLocaleString()} ${plural(noun, w.n)}`}</span>.
           </p>
           {paths.length > 1 && (
             <div className="border-t border-line px-5 py-4">
@@ -898,8 +897,8 @@ function BuildChat(props: {
           <div className="fade-up rounded-[16px] border border-line bg-white p-4 shadow-[0_1px_2px_rgb(0_0_0/0.03),0_8px_24px_-14px_rgb(0_0_0/0.12)]">
             <div className="flex items-center gap-2 text-[13px] font-medium"><CheckCircle2 size={15} className="text-ok" /> Your workflow is ready</div>
             <p className="mt-2 text-[13px] leading-[21px] text-ink-2">
-              <span className="text-ink">{w.cadence}</span>, for each of your <span className="text-ink">{w.n} {plural(noun, w.n)}</span>
-              {!w.alertIf.startsWith('n/a') && <>, flag it if {/^[A-Z][a-z]/.test(w.alertIf) ? w.alertIf.charAt(0).toLowerCase() + w.alertIf.slice(1) : w.alertIf}</>}, then send {/^[A-Z][a-z]/.test(w.deliverable) ? w.deliverable.charAt(0).toLowerCase() + w.deliverable.slice(1) : w.deliverable}.
+              It will run <span className="text-ink">{cadencePhrase(w.cadence)}</span> for <span className="text-ink">{w.n === 1 ? `your one ${noun}` : `all ${w.n.toLocaleString()} ${plural(noun, w.n)}`}</span>.
+              {!w.alertIf.startsWith('n/a') && <> Any that meet your problem rule (<span className="text-ink">{/^[A-Z][a-z]/.test(w.alertIf) ? w.alertIf.charAt(0).toLowerCase() + w.alertIf.slice(1) : w.alertIf}</span>) get flagged.</>} Each one is delivered as <span className="text-ink">{w.deliverable}</span>{w.approval ? ', after a person approves it' : ''}.
             </p>
             <p className="mt-2 text-[12px] leading-[17px] text-ink-3">Nothing is sent yet. Preview 3 {plural(noun, 3)} first; the first real run goes only to you.</p>
             <button onClick={props.onRun} className="mt-3.5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-ink text-[13px] font-medium text-white hover:bg-ink/90"><Play size={13} /> Preview 3 {plural(noun, 3)}</button>
