@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Sparkles, ArrowUpRight, BookOpen, ChevronDown, ChevronUp, FileText, Folder, Gauge, LayoutDashboard, Menu, PanelLeft, Plus, Search, SlidersHorizontal, X } from 'lucide-react'
+import { Sparkles, ArrowUpRight, BookOpen, ChevronRight, FileText, Folder, Gauge, LayoutDashboard, Menu, Search, SlidersHorizontal, X } from 'lucide-react'
 import { companies } from '../data'
 import { projects as showcase } from '../showcase'
 import { cx } from '../lib/format'
@@ -31,101 +31,102 @@ function NavItem({ to, icon, children, tour, onClick }: { to: string; icon: Reac
       to={to}
       data-tour={tour}
       onClick={onClick}
-      className={({ isActive }) => cx('flex h-8 items-center gap-2.5 rounded-[8px] px-2 text-[13px]', isActive ? 'bg-surface-3 font-medium text-ink' : 'text-ink-2 hover:bg-surface-2')}
+      className={({ isActive }) => cx('flex h-8 items-center gap-2.5 rounded-[8px] px-2 text-[13px] whitespace-nowrap', isActive ? 'bg-surface-3 font-medium text-ink' : 'text-ink-2 hover:bg-surface-2')}
     >
       {icon}
-      {children}
+      <span className="min-w-0 truncate">{children}</span>
+    </NavLink>
+  )
+}
+
+function Group({ label, tag, open, onToggle, children }: { label: string; tag?: string; open: boolean; onToggle: () => void; children: ReactNode }) {
+  return (
+    <div className="mt-3">
+      <button onClick={onToggle} aria-expanded={open} className="flex h-7 w-full items-center gap-1.5 rounded-[6px] px-2 text-[11px] font-semibold tracking-[0.04em] text-ink-3 uppercase hover:text-ink-2">
+        <ChevronRight size={12} className={cx('shrink-0 transition-transform', open && 'rotate-90')} />
+        <span className="truncate">{label}</span>
+        {tag && <span className="ml-auto shrink-0 rounded-full bg-orion-tint px-1.5 py-px text-[9.5px] font-semibold tracking-normal text-orion normal-case">{tag}</span>}
+      </button>
+      {open && <div className="mt-0.5 space-y-px">{children}</div>}
+    </div>
+  )
+}
+
+function ProjectLink({ to, color, name, onClick }: { to: string; color: string; name: string; onClick: () => void }) {
+  return (
+    <NavLink
+      to={to}
+      onClick={onClick}
+      title={name}
+      className={({ isActive }) => cx('flex h-8 items-center gap-2.5 rounded-[8px] px-2 text-[13px]', isActive ? 'bg-surface-3 font-medium text-ink' : 'text-ink-2 hover:bg-surface-2')}
+    >
+      <span className="size-2 shrink-0 rounded-full" style={{ background: color }} />
+      <span className="min-w-0 truncate">{name}</span>
     </NavLink>
   )
 }
 
 function Sidebar({ open, onClose, onSearch }: { open: boolean; onClose: () => void; onSearch: () => void }) {
   const g = useGravity()
-  const [projOpen, setProjOpen] = useState(true)
+  const [today, setToday] = useState(true)
+  const [proposed, setProposed] = useState(true)
   return (
     <>
       {open && <div className="fixed inset-0 z-40 bg-black/30 lg:hidden" onClick={onClose} />}
       <aside
         className={cx(
-          'fixed inset-y-0 left-0 z-50 flex overflow-y-auto w-[236px] max-w-[85vw] flex-col bg-canvas px-2.5 py-3 transition-transform lg:static lg:z-auto lg:w-[208px] lg:translate-x-0 lg:transition-none',
+          'fixed inset-y-0 left-0 z-50 flex w-[264px] max-w-[85vw] shrink-0 flex-col bg-canvas transition-transform lg:static lg:z-auto lg:w-[248px] lg:translate-x-0 lg:transition-none',
           open ? 'translate-x-0 shadow-xl' : '-translate-x-full',
         )}
       >
-        <div className="flex items-center justify-between px-1">
-          <button onClick={onClose} className="grid size-7 place-items-center rounded-md text-ink-3 hover:bg-surface-2" aria-label="Toggle sidebar">
-            <PanelLeft size={16} />
-          </button>
-          <span className="lg:hidden">
-            <button onClick={onClose} aria-label="Close" className="grid size-7 place-items-center text-ink-3">
+        {/* Top: logo, search and main links. Never scrolls. */}
+        <div className="shrink-0 px-3 pt-3">
+          <div className="flex h-9 items-center justify-between">
+            <Logo />
+            <button onClick={onClose} className="grid size-7 place-items-center rounded-md text-ink-3 hover:bg-surface-2 lg:hidden" aria-label="Close navigation">
               <X size={16} />
             </button>
-          </span>
-        </div>
-        <div className="mt-6 mb-8">
-          <Logo />
-        </div>
-        <button onClick={onSearch} className="flex h-8 items-center gap-2.5 rounded-[8px] px-2 text-[13px] text-ink-2 hover:bg-surface-2">
-          <Search size={16} className="text-ink-3" /> Search
-          <span className="ml-auto rounded-[4px] border border-line px-1 font-mono text-[10px] text-ink-3">⌘K</span>
-        </button>
-        <div className="mt-1 flex items-center">
-          <NavItem to="/projects" icon={<Folder size={16} className="text-ink-3" />}>
-            Projects
-          </NavItem>
-          <button onClick={() => setProjOpen((o) => !o)} className="ml-auto grid size-7 place-items-center text-ink-3" aria-label="Expand projects">
-            {projOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-          </button>
-        </div>
-        {projOpen && (
-          <div className="mt-1 mb-2 space-y-0.5 pl-3">
-            <div className="flex items-center justify-between px-2 text-[11px] text-ink-3">
-              Orion today <Plus size={12} />
-            </div>
-            {companies.map((c) => (
-              <NavLink key={c.id} to={`/p/${c.id}`} onClick={onClose} className={({ isActive }) => cx('flex h-7 items-center gap-2 rounded-[6px] px-2 text-[12px]', isActive ? 'bg-surface-3 text-ink' : 'text-ink-2 hover:bg-surface-2')}>
-                <span className="size-2 rounded-full" style={{ background: c.theme.accent }} />
-                <span className="truncate">{c.project}</span>
-              </NavLink>
-            ))}
-            <div className="flex items-center justify-between px-2 pt-2 text-[11px] text-ink-3">Proposed: client workflows</div>
-            {showcase.map((p) => (
-              <NavLink key={p.id} to={`/s/${p.id}`} onClick={onClose} className={({ isActive }) => cx('flex h-7 items-center gap-2 rounded-[6px] px-2 text-[12px]', isActive ? 'bg-surface-3 text-ink' : 'text-ink-2 hover:bg-surface-2')}>
-                <span className="size-2 rounded-full" style={{ background: p.color }} />
-                <span className="truncate">{p.name}</span>
-              </NavLink>
-            ))}
           </div>
-        )}
-        <div className="my-2 border-t border-line" />
-        <NavItem to="/admin" icon={<SlidersHorizontal size={16} className="text-ink-3" />} onClick={onClose}>
-          Admin Settings
-        </NavItem>
-        <NavItem to="/context" tour="nav-context" icon={<BookOpen size={16} className="text-ink-3" />} onClick={onClose}>
-          Context
-        </NavItem>
+          <button onClick={onSearch} className="mt-4 flex h-8 w-full items-center gap-2.5 rounded-[8px] border border-line bg-white px-2 text-[13px] text-ink-3 hover:border-ink-4">
+            <Search size={15} className="shrink-0" /> <span className="truncate">Search</span>
+            <span className="ml-auto shrink-0 rounded-[4px] border border-line px-1 font-mono text-[10px]">⌘K</span>
+          </button>
+          <nav className="mt-3 space-y-px">
+            <NavItem to="/projects" icon={<Folder size={16} className="shrink-0 text-ink-3" />} onClick={onClose}>All projects</NavItem>
+            <NavItem to="/context" tour="nav-context" icon={<BookOpen size={16} className="shrink-0 text-ink-3" />} onClick={onClose}>Context</NavItem>
+            <NavItem to="/admin" icon={<SlidersHorizontal size={16} className="shrink-0 text-ink-3" />} onClick={onClose}>Admin settings</NavItem>
+          </nav>
+        </div>
 
-        <div className="mt-auto space-y-2">
-          <JourneyChecklist />
-          <div className="rounded-[10px] border border-line bg-white p-3">
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-[24px] font-semibold text-orion">13</span>
-              <span className="text-[13px] font-medium text-orion">Days left in trial</span>
+        {/* Middle: the project lists. The only part that scrolls. */}
+        <div className="mt-2 min-h-0 flex-1 overflow-y-auto border-t border-line px-3 pb-3">
+          <Group label="Orion today" open={today} onToggle={() => setToday((o) => !o)}>
+            {companies.map((c) => <ProjectLink key={c.id} to={`/p/${c.id}`} color={c.theme.accent} name={c.project} onClick={onClose} />)}
+          </Group>
+          <Group label="Proposed" tag="Concept" open={proposed} onToggle={() => setProposed((o) => !o)}>
+            {showcase.map((p) => <ProjectLink key={p.id} to={`/s/${p.id}`} color={p.color} name={p.name} onClick={onClose} />)}
+          </Group>
+          <div className="mt-3"><JourneyChecklist /></div>
+        </div>
+
+        {/* Bottom: trial, help and account. Pinned, compact. */}
+        <div className="shrink-0 space-y-1 border-t border-line px-3 pt-2.5 pb-3">
+          <div className="rounded-[10px] border border-line bg-white px-3 py-2.5">
+            <div className="flex items-center justify-between gap-2 text-[12px]">
+              <span className="font-medium text-orion"><b className="font-semibold">13 days</b> left in trial</span>
+              <a href="#" onClick={(e) => e.preventDefault()} className="inline-flex shrink-0 items-center gap-0.5 font-medium text-ink hover:underline">Talk to us <ArrowUpRight size={12} /></a>
             </div>
-            <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-surface-3">
+            <div className="mt-2 h-1 overflow-hidden rounded-full bg-surface-3">
               <div className="h-full w-[45%] rounded-full bg-orion" />
             </div>
-            <p className="mt-3 text-[12px] leading-[16px] text-ink-2">Have questions? Get a personalized session with our solutions team.</p>
-            <button className="mt-2.5 flex h-8 w-full items-center justify-center gap-1 rounded-[7px] bg-ink text-[12px] font-medium text-white">
-              Talk to our team <ArrowUpRight size={13} />
-            </button>
           </div>
           <ReplayTours />
-          <Link to="/welcome" onClick={gravity.restartJourney} className="flex h-8 w-full items-center gap-2 rounded-[8px] px-2 text-[13px] text-ink-2 hover:bg-surface-2">
-            <Sparkles size={16} className="text-ink-3" /> Restart onboarding
+          <Link to="/welcome" onClick={gravity.restartJourney} className="flex h-8 w-full items-center gap-2.5 rounded-[8px] px-2 text-[13px] text-ink-2 hover:bg-surface-2">
+            <Sparkles size={15} className="shrink-0 text-ink-3" /> <span className="truncate">Restart onboarding</span>
           </Link>
-          <div className="flex items-center gap-2 px-2 py-1 text-[13px]">
-            <span className="grid size-6 place-items-center rounded-full bg-surface-3 text-[10px] font-semibold">{g.name.slice(0, 2).toUpperCase()}</span>
-            <span className="truncate text-ink-2">{g.name.toLowerCase()}</span>
+          <div className="flex h-9 items-center gap-2.5 px-2 text-[13px]">
+            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-surface-3 text-[10px] font-semibold">{g.name.slice(0, 2).toUpperCase()}</span>
+            <span className="truncate text-ink-2">{g.name}</span>
           </div>
         </div>
       </aside>

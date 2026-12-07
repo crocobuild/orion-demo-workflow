@@ -363,8 +363,8 @@ export function Tour({ id, steps }: { id: string; steps: TourStep[] }) {
 
 export function ReplayTours() {
   return (
-    <button onClick={gravity.showTour} className="flex h-8 w-full items-center gap-2 rounded-[8px] px-2 text-[13px] text-ink-2 hover:bg-surface-2">
-      <HelpCircle size={16} className="text-ink-3" /> Help · show me around this page
+    <button onClick={gravity.showTour} title="Start a short tour of this page" className="flex h-8 w-full items-center gap-2.5 rounded-[8px] px-2 text-[13px] text-ink-2 hover:bg-surface-2">
+      <HelpCircle size={15} className="shrink-0 text-ink-3" /> <span className="truncate">Show me around</span>
     </button>
   )
 }
