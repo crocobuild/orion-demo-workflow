@@ -125,7 +125,7 @@ export default function Projects() {
                 ))}
               </dl>
               <div className="mt-2.5 flex items-center gap-3 text-[11px] text-ink-3">
-                <span className={cx('inline-flex items-center gap-1', x.alerts && 'text-red-600')}><AlertTriangle size={12} /> {x.alerts} alerts</span>
+                <span className={cx('inline-flex items-center gap-1', x.alerts > 0 && 'text-red-600')}><AlertTriangle size={12} /> {x.alerts} alerts</span>
                 <span className="inline-flex items-center gap-1"><Clock size={12} /> {x.waiting} waiting for review</span>
                 <span className="ml-auto rounded bg-orion-tint px-1.5 py-0.5 text-[10px] font-semibold text-orion">{p.warehouse}</span>
               </div>
