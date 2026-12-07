@@ -16,6 +16,7 @@ import NewWorkflow from './pages/NewWorkflow'
 import ShowcaseProject from './pages/ShowcaseProject'
 import ShowcaseCanvas from './pages/ShowcaseCanvas'
 import ShowcaseOverview from './pages/ShowcaseOverview'
+import ShowcaseMetrics from './pages/ShowcaseMetrics'
 
 export default function App() {
   return (
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="p/:co/c/:chat" element={<Chat />} />
           <Route path="workflows/new" element={<NewWorkflow />} />
           <Route path="s/:proj" element={<ShowcaseProject />} />
+          <Route path="s/:proj/metrics" element={<ShowcaseMetrics />} />
           <Route path="s/:proj/:wf" element={<ShowcaseCanvas />} />
           <Route path="s/:proj/:wf/overview" element={<ShowcaseOverview />} />
           <Route path="context" element={<ContextWiki />} />

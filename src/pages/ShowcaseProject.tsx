@@ -7,6 +7,7 @@ import { branchesFor, entitiesFor, nextRun, willSend } from '../showcase/engine'
 import type { Project, WorkflowDef } from '../showcase/types'
 import { isLive, plural, WorkflowSentence } from '../showcase/ui'
 import { cx } from '../lib/format'
+import { projectGlance } from '../showcase/metrics'
 
 /* A project's Workflows page in Orion's own layout: describe or start from a starter at the top,
    then every workflow as a card with its steps previewed. Click one to open it on the canvas. */
@@ -125,6 +126,33 @@ export default function ShowcaseProject() {
             ))}
           </div>
         </div>
+
+        <section className="mt-6">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-[14px] font-medium">At a glance</h2>
+            <Link to={`/s/${p.id}/metrics`} className="inline-flex items-center gap-0.5 text-[12px] text-ink-3 hover:text-ink">All metrics <ChevronRight size={13} /></Link>
+          </div>
+          {(() => {
+            const x = projectGlance(p)
+            const tiles: [string, string, string, 'bad' | 'warn' | 'ok' | null][] = [
+              ['Sends this cycle', x.sends.toLocaleString(), `across ${x.running} running ${x.running === 1 ? 'workflow' : 'workflows'}`, null],
+              ['Alerts', x.alerts.toLocaleString(), 'went straight to the owner', x.alerts ? 'bad' : null],
+              ['Waiting for review', x.waiting.toLocaleString(), 'held until a person approves', x.waiting ? 'warn' : null],
+              ['Checks passing', `${x.passRate.toFixed(1)}%`, `${x.pass.toLocaleString()} of ${x.total.toLocaleString()} checks`, x.passRate >= 90 ? 'ok' : 'warn'],
+            ]
+            return (
+              <div className="mt-2 grid grid-cols-2 gap-2 lg:grid-cols-4">
+                {tiles.map(([k, v, sub, tone]) => (
+                  <Link key={k} to={`/s/${p.id}/metrics`} className="rounded-[10px] border border-line bg-white p-3 hover:border-ink-4">
+                    <div className="truncate text-[11px] text-ink-3">{k}</div>
+                    <div className={cx('mt-1 text-[20px] font-medium tracking-[-0.3px] tabular-nums', tone === 'bad' ? 'text-red-600' : tone === 'warn' ? 'text-amber-600' : tone === 'ok' ? 'text-ok' : 'text-ink')}>{v}</div>
+                    <div className="mt-0.5 truncate text-[11px] text-ink-3">{sub}</div>
+                  </Link>
+                ))}
+              </div>
+            )
+          })()}
+        </section>
 
         <section className="mt-6">
           <div className="flex items-baseline justify-between">
