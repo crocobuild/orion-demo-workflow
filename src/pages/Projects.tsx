@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { AlertTriangle, ChevronDown, Clock, LayoutGrid, List, Plus, Search, Users } from 'lucide-react'
 import { companies } from '../data'
 import { cx } from '../lib/format'
@@ -32,7 +32,6 @@ export default function Projects() {
   const [q, setQ] = useState('')
   const [grid, setGrid] = useState(true)
   const g = useGravity()
-  if (!g.role) return <Navigate to="/welcome" replace />
   const start = roleCo(g.role)
   const list = companies.filter((c) => (c.project + c.description).toLowerCase().includes(q.toLowerCase()))
   return (
@@ -76,11 +75,11 @@ export default function Projects() {
         </div>
         <div data-tour="project-cards" className={cx('mt-5 grid gap-3', grid ? 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-4' : 'grid-cols-1')}>
           {list.map((c) => (
-            <Link key={c.id} to={`/p/${c.id}`} className={cx('group flex flex-col rounded-[10px] border bg-white p-3.5 transition-shadow hover:shadow-[0_4px_16px_rgb(0_0_0/0.06)]', g.on && c.id === start && !g.journey.built ? 'border-gravity ring-1 ring-gravity/40' : 'border-line')}>
+            <Link key={c.id} to={`/p/${c.id}`} className={cx('group flex flex-col rounded-[10px] border bg-white p-3.5 transition-shadow hover:shadow-[0_4px_16px_rgb(0_0_0/0.06)]', g.on && g.role && c.id === start && !g.journey.built ? 'border-gravity ring-1 ring-gravity/40' : 'border-line')}>
               <div className="flex items-center gap-2">
                 <span className="size-2.5 rounded-full" style={{ background: c.theme.accent }} />
                 <span className="text-[14px] font-medium">{c.project}</span>
-                {g.on && c.id === start && !g.journey.built && <span className="rounded-full bg-gravity px-2 py-0.5 text-[10px] font-medium text-white">Start here</span>}
+                {g.on && g.role && c.id === start && !g.journey.built && <span className="rounded-full bg-gravity px-2 py-0.5 text-[10px] font-medium text-white">Start here</span>}
                 {g.on && <span className="ml-auto rounded-full bg-gravity-tint px-2 py-0.5 text-[10px] font-medium text-gravity">{c.hotspots.length + c.traps.length} insights</span>}
               </div>
               <p className={cx('mt-1.5 text-[13px] leading-[18px] text-ink-2', grid && 'line-clamp-2')}>{c.description}</p>
