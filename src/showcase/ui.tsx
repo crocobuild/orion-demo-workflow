@@ -214,10 +214,42 @@ export function useRuns(p: Project | undefined, w: WorkflowDef | undefined, es: 
 }
 
 
+const pl1 = (w: string) => (w.endsWith('y') && !/[aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's')
 export const plural = (noun: string, n: number) => {
   const base = noun.split(',')[0].trim()
   if (n === 1) return base
-  return base.endsWith('y') && !/[aeiou]y$/.test(base) ? base.slice(0, -1) + 'ies' : base + 's'
+  return base.split(' or ').map(pl1).join(' or ')
+}
+
+/** Turns a schedule label ("Monthly, 1st business day") into words that read inside a sentence ("on the 1st business day of each month"). */
+export function cadencePhrase(c: string): string {
+  const t = (x: string) => x.replace(/(\d{1,2}:\d{2})/, 'at $1')
+  const rules: [RegExp, (...m: string[]) => string][] = [
+    [/^Daily (\d{1,2}:\d{2}), (brief|digest) Mondays$/i, (_, h, k) => `every day at ${h}, with a ${k.toLowerCase()} on Mondays`],
+    [/^Daily (\d{1,2}:\d{2})$/i, (_, h) => `every day at ${h}`],
+    [/^Daily, (.+)$/i, (_, r) => `every day, ${r}`],
+    [/^Every day,? (\d{1,2}:\d{2})$/i, (_, h) => `every day at ${h}`],
+    [/^Every (\w+day),? (\d{1,2}:\d{2})$/i, (_, d, h) => `every ${d} at ${h}`],
+    [/^Weekly, (\w+day)(?: (\d{1,2}:\d{2}))?$/i, (_, d, h) => `every ${d}${h ? ` at ${h}` : ''}`],
+    [/^Weekly certificate, daily pre-check$/i, () => 'every week, with a daily pre-check'],
+    [/^Monthly, (\d+(?:st|nd|rd|th)) business day(?: \((.+)\))?$/i, (_, n, x) => `on the ${n} business day of each month${x ? ` (${x})` : ''}`],
+    [/^Monthly, and (.+)$/i, (_, r) => `every month, and ${r}`],
+    [/^Monthly, frozen per period$/i, () => 'every month, using figures frozen for that month'],
+    [/^Monthly, (.+)$/i, (_, r) => `every month, ${t(r)}`],
+    [/^Monthly$/i, () => 'every month'],
+    [/^Monthly statement cycle$/i, () => 'at the close of each monthly statement cycle'],
+    [/^Monthly estimate, annual true-up$/i, () => 'every month as an estimate, with a true-up each year'],
+    [/^Quarterly assignment \+ monthly check$/i, () => 'every quarter, with a check each month'],
+    [/^Quarterly, (.+)$/i, (_, r) => `every quarter, ${r}`],
+    [/^At flight end \+ (\d+) days$/i, (_, d) => `${d} days after each campaign ends`],
+    [/^At flight end, after sales settle$/i, () => 'when each campaign ends and its sales settle'],
+    [/^When (.+)$/i, (_, r) => `whenever ${r}`],
+  ]
+  for (const [re, f] of rules) {
+    const m = c.match(re)
+    if (m) return f(...m)
+  }
+  return c.charAt(0).toLowerCase() + c.slice(1)
 }
 
 /** Live workflows run on a schedule; signature ones start as drafts suggested from the user's own tables. */
@@ -231,30 +263,29 @@ export function WorkflowSentence({ p, w, live = true, paused = false, onPick, co
   const nr = nextRun(w.cadence)
   const es = entitiesFor(p, w)
   const paths = branchesFor(w)
-  const lead = !live ? 'Once you schedule it' : paused ? 'Paused' : nr.when ? `In ${nr.label.replace(/^in /, '')}` : 'When triggered'
+  const lead = !live ? 'Not scheduled yet' : paused ? 'Paused' : nr.when ? `Next run ${nr.label}` : 'Runs when triggered'
+  const all = `${w.n === 1 ? 'your' : `all ${w.n.toLocaleString()}`} ${plural(w.onePer, w.n)}`
   const Arrow = () => <ChevronRight size={compact ? 12 : 14} className="mx-0.5 inline text-ink-4" />
   if (compact)
     return (
       <p className="text-[11.5px] leading-[17px] text-ink-2">
         <b className="font-semibold text-orion">{lead}</b>
-        {live && nr.when && <span className="text-ink-3"> ({nr.exact})</span>}, then {lc(w.cadence)}
-        <Arrow />each of {w.n} {plural(w.onePer, w.n)}
-        {!w.alertIf.startsWith('n/a') && <><Arrow />flag if {lc(w.alertIf).split(/[,(]/)[0]}</>}
-        <Arrow />{w.deliverable.split(/[,(]/)[0].toLowerCase()} to {w.sendsTo.split(/[,(]/)[0].toLowerCase()}
+        {live && !paused && nr.when && <span className="text-ink-3"> ({nr.exact})</span>}. Runs {cadencePhrase(w.cadence).split(' (')[0]} for {all}
+        {!w.alertIf.startsWith('n/a') && <><Arrow />flags when {lc(w.alertIf).split(/[,(]/)[0].trim()}</>}
+        <Arrow />sends to {lc(w.sendsTo.split(/[,(]/)[0].trim())}
       </p>
     )
   return (
     <div className="text-[13.5px] leading-[28px]">
       <span className="mr-1 inline-flex items-baseline gap-1.5 rounded-[7px] bg-orion px-2 py-0.5 font-semibold text-white">{lead}{live && !paused && nr.when && <span className="text-[11px] font-normal opacity-80">{nr.exact}</span>}</span>
-      <span className="text-ink-3">then</span> <Chip label="When" onClick={onPick && (() => onPick('when'))}>{lc(w.cadence)}</Chip>
-      <Arrow />for each of your <Chip label="For whom" tone="orion" onClick={onPick && (() => onPick('each'))}>{w.n} {plural(w.onePer, w.n)}</Chip>
-      <Arrow />check <Chip label="Checks" onClick={onPick && (() => onPick('check'))}>{w.checks.map((c) => c.name.toLowerCase()).join(', ')}</Chip>
+      <span className="text-ink-3">Runs</span> <Chip label="When" onClick={onPick && (() => onPick('when'))}>{cadencePhrase(w.cadence)}</Chip> <span className="text-ink-3">for</span> <Chip label="For whom" tone="orion" onClick={onPick && (() => onPick('each'))}>{all}</Chip>
+      <Arrow />checks <Chip label="Checks" onClick={onPick && (() => onPick('check'))}>{w.checks.map((c) => c.name.toLowerCase()).join(', ')}</Chip>
       {!w.alertIf.startsWith('n/a') && (
         <>
-          <Arrow />if <Chip label="What counts as a problem" tone="red" onClick={onPick && (() => onPick('decide'))}>{lc(w.alertIf)}</Chip>, flag it
+          <Arrow />flags any where <Chip label="What counts as a problem" tone="red" onClick={onPick && (() => onPick('decide'))}>{lc(w.alertIf)}</Chip>
         </>
       )}
-      <Arrow />{w.approval ? 'after a person approves, ' : ''}send <Chip label="Deliver" tone="ok" onClick={onPick && (() => onPick('deliver'))}>{w.deliverable}</Chip> to <Chip label="Recipient" onClick={onPick && (() => onPick('deliver'))}>{w.sendsTo}</Chip>
+      <Arrow />{w.approval ? 'after a person approves, sends ' : 'sends '}<Chip label="Deliver" tone="ok" onClick={onPick && (() => onPick('deliver'))}>{w.deliverable}</Chip> to <Chip label="Recipient" onClick={onPick && (() => onPick('deliver'))}>{w.sendsTo}</Chip>
       {paths.length > 1 && (
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] leading-[18px] text-ink-2">
           <span className="text-ink-3">{live ? 'Last run split:' : 'On your data this would split:'}</span>

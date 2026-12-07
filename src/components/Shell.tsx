@@ -79,7 +79,7 @@ function Sidebar({ open, onClose, onSearch }: { open: boolean; onClose: () => vo
         {projOpen && (
           <div className="mt-1 mb-2 space-y-0.5 pl-3">
             <div className="flex items-center justify-between px-2 text-[11px] text-ink-3">
-              Favorites <Plus size={12} />
+              Orion today <Plus size={12} />
             </div>
             {companies.map((c) => (
               <NavLink key={c.id} to={`/p/${c.id}`} onClick={onClose} className={({ isActive }) => cx('flex h-7 items-center gap-2 rounded-[6px] px-2 text-[12px]', isActive ? 'bg-surface-3 text-ink' : 'text-ink-2 hover:bg-surface-2')}>
@@ -87,7 +87,7 @@ function Sidebar({ open, onClose, onSearch }: { open: boolean; onClose: () => vo
                 <span className="truncate">{c.project}</span>
               </NavLink>
             ))}
-            <div className="flex items-center justify-between px-2 pt-2 text-[11px] text-ink-3">Client workflows</div>
+            <div className="flex items-center justify-between px-2 pt-2 text-[11px] text-ink-3">Proposed: client workflows</div>
             {showcase.map((p) => (
               <NavLink key={p.id} to={`/s/${p.id}`} onClick={onClose} className={({ isActive }) => cx('flex h-7 items-center gap-2 rounded-[6px] px-2 text-[12px]', isActive ? 'bg-surface-3 text-ink' : 'text-ink-2 hover:bg-surface-2')}>
                 <span className="size-2 rounded-full" style={{ background: p.color }} />

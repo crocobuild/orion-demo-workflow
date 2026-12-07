@@ -27,7 +27,11 @@ export default function Projects() {
             <Plus size={14} /> New Project
           </button>
         </div>
-        <div className="mt-5 flex border-b border-line">
+        <div className="mt-5">
+          <h2 className="text-[16px] font-medium">Orion today</h2>
+          <p className="mt-0.5 text-[12px] text-ink-3">How Orion works now: a team asks questions of its own data and builds analysis workflows for itself.</p>
+        </div>
+        <div className="mt-4 flex border-b border-line">
           <span className="-mb-px inline-flex items-center gap-2 border-b-2 border-ink pr-2 pb-2.5 text-[13px] font-medium">
             Shared with You <span className="rounded bg-surface-2 px-1.5 text-[11px] text-ink-3">{companies.length}</span>
           </span>
@@ -75,8 +79,9 @@ export default function Projects() {
           ))}
         </div>
         <div className="mt-10 flex flex-wrap items-baseline gap-2">
-          <h2 className="text-[16px] font-medium">Client workflows by segment</h2>
-          <span className="text-[12px] text-ink-3">One workflow per client, partner or practice, with every number traced</span>
+          <h2 className="text-[16px] font-medium">Proposed: client-facing workflows</h2>
+          <span className="rounded-full bg-orion-tint px-2 py-0.5 text-[10px] font-semibold text-orion">Concept</span>
+          <p className="w-full text-[12px] text-ink-3">Where Orion could go: one company per target segment, each sending a report or alert to every one of its clients or partners, with every number traced. Not in Orion today.</p>
         </div>
         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {showcase.filter((p) => (p.name + p.description + p.segment).toLowerCase().includes(q.toLowerCase())).map((p) => (
