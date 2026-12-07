@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: Inter, -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-canvas: #f6f6f5;
+  --color-surface: #ffffff;
+  --color-surface-2: #f4f4f3;
+  --color-surface-3: #ebebea;
+  --color-ink: #1c1c1f;
+  --color-ink-2: #4b4b52;
+  --color-ink-3: #77777f;
+  --color-ink-4: #a3a3aa;
+  --color-line: #e7e7e5;
+  --color-line-2: #d9d9d6;
+  --color-orion: #2f6bff;
+  --color-orion-tint: #eef3ff;
+  --color-ok: #17a34a;
+  --color-ok-tint: #ecfbf1;
+  --color-gravity: #7c3aed;
+  --color-gravity-tint: #f4efff;
+  --color-gravity-2: #a78bfa;
+}
+
+html, body, #root { height: 100%; }
+body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-ink);
+  background: var(--color-canvas);
+  -webkit-font-smoothing: antialiased;
+}
+* { scrollbar-width: thin; scrollbar-color: #d4d4d1 transparent; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Gravity pulse for story hotspots */
+@keyframes grav-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(124 58 237 / 0.55); }
+  70% { box-shadow: 0 0 0 9px rgb(124 58 237 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(124 58 237 / 0); }
+}
+.grav-pulse { animation: grav-pulse 1.8s infinite; }
+@keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.fade-up { animation: fade-up .25s ease-out both; }
+
+/* Brand halftone used on Tenwick headers */
+.halftone {
+  background-image: radial-gradient(circle, var(--c-accent) 34%, transparent 36%);
+  background-size: 11px 11px;
+  -webkit-mask-image: linear-gradient(225deg, #000 10%, transparent 75%);
+  mask-image: linear-gradient(225deg, #000 10%, transparent 75%);
+}
+.hazard {
+  background: repeating-linear-gradient(-45deg, #111 0 10px, #f5c400 10px 20px);
+}
