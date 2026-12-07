@@ -148,7 +148,7 @@ function ChatInner({ c, s }: { c: Company; s: ChatScript }) {
             </div>
           </div>
         </div>
-        <div className="fixed right-0 bottom-0 left-0 bg-gradient-to-t from-white via-white to-transparent px-4 pt-6 pb-4 lg:left-[208px]">
+        <div className="fixed right-0 bottom-0 left-0 bg-gradient-to-t from-white via-white to-transparent px-4 pt-6 pb-4 lg:left-[248px]">
           <div className="mx-auto max-w-[720px] rounded-[14px] border border-line bg-white p-2.5 shadow-sm">
             <div className="px-1 text-[13px] text-ink-4">Ask Orion…</div>
             <div className="mt-2 flex items-center gap-2 overflow-x-auto">
