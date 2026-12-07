@@ -284,7 +284,7 @@ export function Tour({ id, steps }: { id: string; steps: TourStep[] }) {
   const g = useGravity()
   const [i, setI] = useState(0)
   const [rect, setRect] = useState<DOMRect | null>(null)
-  const active = g.on && !g.tours[id]
+  const active = g.on && g.touring && !g.tours[id]
   const step = steps[i]
 
   useLayoutEffect(() => {
@@ -363,8 +363,8 @@ export function Tour({ id, steps }: { id: string; steps: TourStep[] }) {
 
 export function ReplayTours() {
   return (
-    <button onClick={gravity.resetTours} className="flex h-8 w-full items-center gap-2 rounded-[8px] px-2 text-[13px] text-ink-2 hover:bg-surface-2">
-      <HelpCircle size={16} className="text-ink-3" /> Help · replay tours
+    <button onClick={gravity.showTour} className="flex h-8 w-full items-center gap-2 rounded-[8px] px-2 text-[13px] text-ink-2 hover:bg-surface-2">
+      <HelpCircle size={16} className="text-ink-3" /> Help · show me around this page
     </button>
   )
 }

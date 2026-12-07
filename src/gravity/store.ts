@@ -4,6 +4,8 @@ import { useSyncExternalStore } from 'react'
 export interface GravityState {
   on: boolean
   tours: Record<string, boolean> // tour id -> completed
+  /** A tour shows only after the person asks for one; nothing pops up on its own. */
+  touring: boolean
   found: Record<string, boolean> // `${company}:${hotspotId|trapId}` -> discovered
   whyOpened: Record<string, boolean> // KPI label -> opened at least once
   name: string
@@ -35,7 +37,7 @@ export interface BuiltWorkflow {
 }
 
 const KEY = 'gravity-orion-v1'
-const initial: GravityState = { on: true, tours: {}, found: {}, whyOpened: {}, name: 'Aditya', role: null, persona: null, journey: {}, built: [] }
+const initial: GravityState = { on: true, tours: {}, touring: false, found: {}, whyOpened: {}, name: 'Aditya', role: null, persona: null, journey: {}, built: [] }
 
 function load(): GravityState {
   try {
@@ -60,7 +62,8 @@ function set(patch: Partial<GravityState>) {
 
 export const gravity = {
   toggle: () => set({ on: !state.on }),
-  completeTour: (id: string) => set({ tours: { ...state.tours, [id]: true } }),
+  completeTour: (id: string) => set({ tours: { ...state.tours, [id]: true }, touring: false }),
+  showTour: () => set({ tours: {}, touring: true }),
   resetTours: () => set({ tours: {} }),
   discover: (key: string) => !state.found[key] && set({ found: { ...state.found, [key]: true } }),
   openedWhy: (label: string) => !state.whyOpened[label] && set({ whyOpened: { ...state.whyOpened, [label]: true } }),
